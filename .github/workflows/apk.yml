@@ -17,7 +17,12 @@ jobs:
           yes | "$SM" --licenses > /dev/null || true
           "$SM" --install "ndk;29.0.13846066"
       - name: Build
-        run: chmod +x gradlew && ./gradlew assembleDebug --stacktrace
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug > build.log 2>&1 || {
+            grep -E -A8 "What went wrong|^e:|error:" build.log | grep -v "^[[:space:]]*at " | head -60
+            exit 1
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: apk
